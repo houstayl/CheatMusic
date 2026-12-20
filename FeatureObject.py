@@ -11,8 +11,6 @@ class Feature:
             self.center = [int(self.topleft[0] + abs(self.bottomright[0] - self.topleft[0]) * .5), int(self.topleft[1] + abs(self.bottomright[1] - self.topleft[1]) * .5)]
         self.letter = ""#letter only used for notes and accidentals
         self.accidental = ""#only used for notes with accidental
-    def __eq__(self, f):
-        return self.topleft == f.topleft and self.bottomright == f.bottomright and self.type == f.type#TODO maybe compare letter and accidental
 
     def get_width(self):
         return abs(self.bottomright[0] - self.topleft[0])
@@ -55,6 +53,8 @@ class Feature:
         self.center = [int(self.topleft[0] + abs(self.bottomright[0] - self.topleft[0]) * .5), int(self.topleft[1] + abs(self.bottomright[1] - self.topleft[1]) * .5)]
         #print("new center", self.center)
     def __eq__(self, other):
+        if not isinstance(other, Feature):
+            return False
         return self.topleft == other.topleft and self.bottomright == other.bottomright and self.get_width() == other.get_width() and self.get_height() == other.get_height() and self.type == other.type and self.letter == other.letter and self.accidental == other.accidental
     def __str__(self):
         topleft_string = "(" + str(self.topleft[0]) + ", " + str(self.topleft[1]) + ")"

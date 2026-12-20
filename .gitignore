@@ -1,0 +1,16 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Runtime working directories and user outputs
+SheetsMusic/
+Screenshots/
+temp/
+
+# Large local test archives and personal files
+Test .cmusic's/
+*.cmusic
+*.pkl
+.shopify/
+Todo_break_ups_final*.csv
