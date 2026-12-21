@@ -642,8 +642,8 @@ class CanvasViewMixin:
         if event is not None:
             if isinstance(event.widget, (tk.Entry, ttk.Entry)):
                 return
-            # Ignore Ctrl+Z / Ctrl+Shift+Z (Undo/Redo)
-            if getattr(event, "state", 0) & 0x0004:
+            # Ignore Ctrl+Z / Ctrl+Shift+Z (Undo/Redo) and Alt+Z
+            if (getattr(event, "state", 0) & 0x0004) or self._is_alt_pressed(event):
                 return
         if not self._has_pages() or self._cached_rgb is None:
             return

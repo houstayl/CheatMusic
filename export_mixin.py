@@ -125,11 +125,18 @@ class ExportMixin:
         images = []
         filter_list = self._export_filter_flags()
         cover_path = get_bundled_asset_path("cover_page.jpg", self.dirname)
-        cover_page = cv.imread(cover_path)
-        if cover_page is not None:
-            cover_page = cv.cvtColor(cover_page, cv.COLOR_BGR2RGB)
-            cover_page = cv.resize(cover_page, (self.image_processor.image_widths[0], self.image_processor.image_heights[0]), interpolation=cv.INTER_AREA)
-            images.append(Image.fromarray(cover_page))
+        if cover_path and os.path.isfile(cover_path):
+            try:
+                with Image.open(cover_path) as cov:
+                    cov_rgb = cov.convert("RGB").resize(
+                        (self.image_processor.image_widths[0], self.image_processor.image_heights[0]),
+                        Image.Resampling.LANCZOS,
+                    )
+                    images.append(cov_rgb)
+            except Exception as e:
+                print(f"Warning: could not load cover_page.jpg from {cover_path}: {e}")
+        else:
+            print(f"Warning: cover_page.jpg not found (checked {cover_path}); exporting PDF without cover page")
         self.config(cursor="watch")
         self._set_status(f"Exporting {self.num_pages} PDF page(s) in parallel...")
         self.update_idletasks()
@@ -166,8 +173,10 @@ class ExportMixin:
             try:
                 os.makedirs(os.path.join(self.dirname, 'SheetsMusic'), exist_ok=True)
                 def _copy_jpg(i):
-                    img = cv.imread(os.path.join(folder_path, jpg_files[i]), cv.IMREAD_COLOR)
-                    cv.imwrite(os.path.join(self.dirname, 'SheetsMusic', 'page' + str(i) + '.jpg'), img)
+                    src_jpg = os.path.join(folder_path, jpg_files[i])
+                    dst_jpg = os.path.join(self.dirname, 'SheetsMusic', 'page' + str(i) + '.jpg')
+                    with Image.open(src_jpg) as pil_img:
+                        pil_img.convert("RGB").save(dst_jpg, "JPEG", quality=95)
                 self._run_parallel_pages(range(self.num_pages), _copy_jpg)
                 self.image_processor = ImageProcessing(self.dirname, folder_path, self.num_pages)
                 self.image_index = 0
@@ -634,13 +643,13 @@ class ExportMixin:
 
     def batch_save_first_grand_staff_jpg(self, root_dir=""):
         """
-        Walk root_dir for .pkl files, open each one, crop page 0 from the top
+        Walk root_dir for .cmusic / .pkl files, open each one, crop page 0 from the top
         down to the bottom of the second vertical region border (first grand staff),
         and save as <current_filename>.jpg in the same folder.
         """
         if root_dir == "":
-            print("Please select the root folder to scan for .pkl files")
-            root_dir = filedialog.askdirectory(title="Select Root Folder to scan for .pkl files")
+            print("Please select the root folder to scan for .cmusic / .pkl files")
+            root_dir = filedialog.askdirectory(title="Select Root Folder to scan for .cmusic / .pkl files")
             if not root_dir:
                 print("\nFolder selection cancelled. Exiting.")
                 return
@@ -648,12 +657,13 @@ class ExportMixin:
         saved_count = 0
         for dirpath, dirnames, filenames in os.walk(root_dir):
             for filename in sorted(filenames):
-                if not filename.lower().endswith('.pkl'):
+                low = filename.lower()
+                if not (low.endswith('.cmusic') or low.endswith('.pkl')):
                     continue
-                pkl_path = os.path.join(dirpath, filename)
-                self.load_binary(pkl_path)
+                ann_path = os.path.join(dirpath, filename)
+                self.load_annotations(ann_path)
                 if not self._has_pages():
-                    print(f"Skipping {pkl_path}: no pages loaded")
+                    print(f"Skipping {ann_path}: no pages loaded")
                     continue
 
                 regions = self.image_processor.regions[0]
@@ -674,11 +684,11 @@ class ExportMixin:
                 elif len(distinct_bottoms) == 1:
                     crop_bottom = distinct_bottoms[0]
                 else:
-                    print(f"Warning: no regions found on page 0 of {pkl_path}; saving full page height")
+                    print(f"Warning: no regions found on page 0 of {ann_path}; saving full page height")
                     crop_bottom = h
                 crop_bottom = max(1, min(h, int(crop_bottom)))
 
-                base_name = self.file_name.strip() if self.file_name else filename[:-4]
+                base_name = self.file_name.strip() if self.file_name else os.path.splitext(filename)[0]
                 out_path = os.path.join(dirpath, f"{base_name}.jpg")
                 Image.fromarray(rgb[:crop_bottom, :w]).convert("RGB").save(out_path, "JPEG", quality=100)
                 print(f"Saved first grand staff ({w}x{crop_bottom}): {out_path}")

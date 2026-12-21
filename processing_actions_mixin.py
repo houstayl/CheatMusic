@@ -667,8 +667,11 @@ class ProcessingActionsMixin:
         self.draw_image_with_filters()
         self._set_status(f"{title} done ({total_extended} extended, {total_assigned} labeled, {removed_count} removed)")
 
-    def clear_combobox(self, event):
-        self.selected_label.focus()
+    def clear_combobox(self, event=None):
+        if hasattr(self, "canvas"):
+            self.canvas.focus_set()
+        else:
+            self.selected_label.focus()
 
     def reset_note_and_accidental_letters(self):
         if not self._has_pages():

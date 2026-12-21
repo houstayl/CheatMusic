@@ -1,4 +1,5 @@
 import math
+import os
 import threading
 import cv2 as cv
 import numpy as np
@@ -427,7 +428,8 @@ class NoteProcessingMixin:
                         sub_image = cv.dilate(sub_image, horizontalStructure)
                         img[y:y+height, x:x+width] = sub_image
                     if debugging:
-                        cv.imwrite("avertremoved.jpg", img)
+                        debug_dir = getattr(self, "dirname", "") or "."
+                        cv.imwrite(os.path.join(debug_dir, "avertremoved.jpg"), img)
                     #traversing left side vertically
                     left_x = x + int(width / 4)
                     if 0 <= left_x < w_img and 0 <= left_x - x < mask_copy.shape[1]:
@@ -768,9 +770,10 @@ class NoteProcessingMixin:
                 _BATCH_TLS.pending_notes = None
 
         if debugging:
-            cv.imwrite("agray.jpg", self.gray_images[page_index])
-            cv.imwrite("abw.jpg", bw)
-            cv.imwrite("aintersection.jpg", intersection_image)
+            debug_dir = getattr(self, "dirname", "") or "."
+            cv.imwrite(os.path.join(debug_dir, "agray.jpg"), self.gray_images[page_index])
+            cv.imwrite(os.path.join(debug_dir, "abw.jpg"), bw)
+            cv.imwrite(os.path.join(debug_dir, "aintersection.jpg"), intersection_image)
         after_extended = sum(1 for n in (self.notes[page_index] or []) if n.is_auto_extended())
         return max(0, after_extended - before_extended)
 

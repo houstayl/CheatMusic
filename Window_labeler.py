@@ -1090,8 +1090,10 @@ class ChordLabelerWindow(tk.Tk):
     def _on_keypress(self, event):
         if isinstance(event.widget, tk.Entry):
             return
-        # Ignore when Ctrl or Alt modifier is held (handled by dedicated bindings)
-        if event.state & 0x4 or event.state & 0x8:
+        # Ignore when Ctrl or Alt modifier is held (handled by dedicated bindings).
+        # Note: on Windows, 0x0008 is NumLock while Alt is 0x20000.
+        alt_mask = 0x20000 if sys.platform == "win32" else (0x0008 | 0x0010 | 0x20000 if sys.platform == "darwin" else 0x0008)
+        if (event.state & 0x4) or (event.state & alt_mask):
             return
         c = event.char
         if not c:

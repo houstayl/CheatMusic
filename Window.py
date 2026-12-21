@@ -289,6 +289,12 @@ class ImageEditor(
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()
+    for _stream in (sys.stdout, sys.stderr):
+        if _stream is not None and hasattr(_stream, "reconfigure"):
+            try:
+                _stream.reconfigure(errors="replace")
+            except Exception:
+                pass
     cli_args = parse_cli_args()
     if getattr(cli_args, "split_cmusic_csv", None):
         split_cmusic_from_csv(cli_args.split_cmusic_csv)

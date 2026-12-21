@@ -1,5 +1,6 @@
 import csv
 import io
+import sys
 import tkinter as tk
 from tkinter import ttk
 from Note import Note
@@ -125,11 +126,27 @@ class KeyboardShortcutsMixin:
         self._set_status(f"Splice range added: {start}-{end} ({len(self._splice_ranges)} total)")
         return "break"
 
+    @staticmethod
+    def _is_alt_pressed(event):
+        state = getattr(event, "state", 0)
+        if sys.platform == "win32":
+            return bool(state & 0x20000)
+        if sys.platform == "darwin":
+            return bool(state & (0x0008 | 0x0010 | 0x20000))
+        return bool(state & 0x0008)
+
     def keypress(self, event):
         if isinstance(event.widget, (tk.Entry, ttk.Entry)):
             return
-        # Ignore Alt-modified keypresses (e.g. Alt+B / Alt+E splice shortcuts)
-        if getattr(event, "state", 0) & 0x0008:
+        state = getattr(event, "state", 0)
+        ctrl_down = bool(state & 0x0004)
+        alt_down = self._is_alt_pressed(event)
+        # Ignore Ctrl/Alt-modified keypresses (e.g. Alt+B / Alt+E splice shortcuts),
+        # while allowing Windows AltGr (Ctrl+Alt) when typing symbol characters.
+        if ctrl_down and alt_down and sys.platform == "win32":
+            if event.char not in ("[", "]", "{", "}", "\\", "|"):
+                return
+        elif ctrl_down or alt_down:
             return
         if event.char != "":
             print("keypress: ", event.char)
@@ -176,9 +193,7 @@ class KeyboardShortcutsMixin:
         if self.current_feature is not None and self._has_pages():
             c_upper = c.upper()
             if c_upper in ('A', 'B', 'C', 'D', 'E', 'F', 'G'):
-                self._push_undo_state(f"Set letter {c_upper}")
-                self.current_feature.set_letter(c_upper)
-                self.draw_image_with_filters()
+                self._set_current_feature_letter(c_upper)
             elif c == '\\':
                 self._expand_current_feature_horizontal(1)
             elif c == '|':
@@ -192,9 +207,7 @@ class KeyboardShortcutsMixin:
                     '5': "DOUBLE_FLAT",
                     '6': "",
                 }
-                self._push_undo_state(f"Set accidental {acc_map[c] or 'None'}")
-                self.current_feature.set_accidental(acc_map[c])
-                self.draw_image_with_filters()
+                self._set_current_feature_accidental(acc_map[c])
             elif c == 'v' or c == 'V':
                 self.fill_holes_in_selected_quarter_note()
         else:

@@ -4,8 +4,8 @@
 a = Analysis(
     ['Window.py'],
     pathex=[],
-    binaries=[('C:\\Program Files (x86)\\poppler-24.02.0\\Library\\bin', 'bin')],
-    datas=[],
+    binaries=[('C:\\Users\\houst\\Downloads\\Release-24.02.0-0\\poppler-24.02.0\\Library\\bin', 'bin')],
+    datas=[('cover_page.jpg', '.')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

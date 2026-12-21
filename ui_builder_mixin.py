@@ -96,6 +96,7 @@ class UIBuilderMixin:
         self.add_mode_combobox_values = ["This Page and Onward", "All pages", "This Page Only"]
         self.add_mode_combobox = ttk.Combobox(tool_group, state="readonly", values=self.add_mode_combobox_values, width=21, takefocus=0, style="Modern.TCombobox", postcommand=self.set_cursor)
         self.add_mode_combobox.current(0)
+        self.add_mode_combobox.bind("<<ComboboxSelected>>", self.clear_combobox)
 
         self.allow_note_to_be_auto_extended = tk.BooleanVar(value=True)
         self.allow_note_to_be_auto_extended_check_button = ttk.Checkbutton(
@@ -478,37 +479,49 @@ class UIBuilderMixin:
         self.bind("<Alt-E>", self.on_alt_e_press)
 
         # Filtering which letters to show
-        self.bind("<Control-a>", self.ctrl_a_key_press)
-        self.bind("<Control-b>", self.ctrl_b_key_press)
-        self.bind("<Control-c>", self.ctrl_c_key_press)
-        self.bind("<Control-d>", self.ctrl_d_key_press)
-        self.bind("<Control-e>", self.ctrl_e_key_press)
-        self.bind("<Control-f>", self.ctrl_f_key_press)
-        self.bind("<Control-g>", self.ctrl_g_key_press)
+        for ch, handler in (
+            ("a", self.ctrl_a_key_press),
+            ("b", self.ctrl_b_key_press),
+            ("c", self.ctrl_c_key_press),
+            ("d", self.ctrl_d_key_press),
+            ("e", self.ctrl_e_key_press),
+            ("f", self.ctrl_f_key_press),
+            ("g", self.ctrl_g_key_press),
+        ):
+            self.bind(f"<Control-{ch}>", handler)
+            self.bind(f"<Control-{ch.upper()}>", handler)
 
         # Filtering which features to show
-        self.bind("<Control-r>", self.ctrl_r_key_press)
-        self.bind("<Control-t>", self.ctrl_t_key_press)
-        self.bind("<Control-y>", self.ctrl_y_key_press)
-        self.bind("<Control-s>", self.ctrl_s_key_press)
-        self.bind("<Control-n>", self.ctrl_n_key_press)
-        self.bind("<Control-1>", self.ctrl_1_key_press)
-        self.bind("<Control-2>", self.ctrl_2_key_press)
-        self.bind("<Control-3>", self.ctrl_3_key_press)
-        self.bind("<Control-4>", self.ctrl_4_key_press)
-        self.bind("<Control-5>", self.ctrl_5_key_press)
+        for ch, handler in (
+            ("r", self.ctrl_r_key_press),
+            ("t", self.ctrl_t_key_press),
+            ("y", self.ctrl_y_key_press),
+            ("s", self.ctrl_s_key_press),
+            ("n", self.ctrl_n_key_press),
+        ):
+            self.bind(f"<Control-{ch}>", handler)
+            self.bind(f"<Control-{ch.upper()}>", handler)
+        self.bind("<Control-Key-1>", self.ctrl_1_key_press)
+        self.bind("<Control-Key-2>", self.ctrl_2_key_press)
+        self.bind("<Control-Key-3>", self.ctrl_3_key_press)
+        self.bind("<Control-Key-4>", self.ctrl_4_key_press)
+        self.bind("<Control-Key-5>", self.ctrl_5_key_press)
 
         # Filtering which images to show
-        self.bind("<Control-h>", self.ctrl_h_key_press)
-        self.bind("<Control-j>", self.ctrl_j_key_press)
-        self.bind("<Control-k>", self.ctrl_k_key_press)
-        self.bind("<Control-l>", self.ctrl_l_key_press)
+        for ch, handler in (
+            ("h", self.ctrl_h_key_press),
+            ("j", self.ctrl_j_key_press),
+            ("k", self.ctrl_k_key_press),
+            ("l", self.ctrl_l_key_press),
+        ):
+            self.bind(f"<Control-{ch}>", handler)
+            self.bind(f"<Control-{ch.upper()}>", handler)
         self.bind("<Control-semicolon>", self.ctrl_semi_colon_key_press)
         self.bind("<Control-apostrophe>", self.ctrl_single_quote_key_press)
 
-        self.bind("<Control-0>", self.ctrl_zero_key_press)
-        self.bind("<Control-9>", self.ctrl_nine_key_press)
-        self.bind("<Control-8>", self.ctrl_eight_key_press)
+        self.bind("<Control-Key-0>", self.ctrl_zero_key_press)
+        self.bind("<Control-Key-9>", self.ctrl_nine_key_press)
+        self.bind("<Control-Key-8>", self.ctrl_eight_key_press)
         self.bind("<Control-z>", self.undo)
         self.bind("<Control-Z>", self.redo)
         self.bind("<Control-Shift-Z>", self.redo)
@@ -528,6 +541,7 @@ class UIBuilderMixin:
         self.bind("<F11>", self.on_f11_press)
         self.bind("<F12>", self.on_f12_press)
         self.bind("<Control-p>", self.take_screenshot)
+        self.bind("<Control-P>", self.take_screenshot)
 
     def _build_menus(self):
         """Create the 9 workflow-ordered top menus."""
